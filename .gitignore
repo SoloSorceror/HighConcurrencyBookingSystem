@@ -1,0 +1,44 @@
+# Maven build output
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+# Keep .mvn/wrapper/maven-wrapper.properties tracked for reproducible builds
+
+# IDEs & Editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# Logs & Runtime
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment secrets
+.env
+.env.*
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# JVM crash dumps & local design notes
+hs_err_pid*.log
+replay_pid*.log
+*architecture_spec*.md

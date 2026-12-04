@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: ticket-booking-engine
+  profiles:
+    default: dev
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:ticket_booking}?createDatabaseIfNotExist=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USERNAME:ticket_user}
+    password: ${DB_PASSWORD:ticket_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        max.block.ms: 5000
+        delivery.timeout.ms: 5000
+        request.timeout.ms: 3000
+    consumer:
+      group-id: notification-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dGlja2V0LWJvb2tpbmctZW5naW5lLWRldi1zZWNyZXQta2V5LW11c3QtYmUtYXQtbGVhc3QtMjU2LWJpdHMtbG9uZw==}
+    expiration-seconds: 86400
+  booking:
+    max-seats-per-hold: 10
+    hold-ttl-seconds: 420
+    ui-countdown-seconds: 300
+    cancellation-cutoff-minutes: 30
+  reconciler:
+    grace-period-seconds: 120
+    cancel-grace-period-seconds: 60
+  scheduling:
+    enabled: true
+    expiry-sweeper-delay-ms: 30000
+    payment-reconciler-delay-ms: 120000
+    outbox-poller-delay-ms: 2000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

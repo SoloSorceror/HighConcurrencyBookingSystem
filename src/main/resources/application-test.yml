@@ -1,0 +1,22 @@
+spring:
+  flyway:
+    locations: classpath:db/migration
+  kafka:
+    admin:
+      auto-create: false
+    listener:
+      auto-startup: false
+
+app:
+  reconciler:
+    grace-period-seconds: 0
+    cancel-grace-period-seconds: 0
+  scheduling:
+    enabled: false
+
+management:
+  health:
+    redis:
+      enabled: false
+    mail:
+      enabled: false
