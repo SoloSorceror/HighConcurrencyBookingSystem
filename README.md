@@ -303,3 +303,24 @@ Requires Docker running (uses Testcontainers to spin up isolated MySQL, Redis, K
 | `PaymentAndCancellationIntegrationTest` | Payment decline & retry, concurrent double-cancel safety, concurrent duplicate pay handling, crash-after-charge handling |
 | `ReliabilityWorkersIntegrationTest` | Late slow-payment refund saga, `BookingExpirySweeper`, `PaymentReconciler` crash recovery and single-refund race |
 | `NotificationPipelineIntegrationTest` | Outbox poller -> Kafka -> Mailpit delivery, duplicate `event_id` filtering, DLT routing on SMTP failure |
+
+---
+
+## Local Benchmarks (`k6`)
+
+Measured locally against the packaged Spring Boot JAR (`-Xms256m -Xmx512m`) backed by Dockerized MySQL 8.4, Redis 7, and Kafka 4.4 on an **AMD Ryzen 7 5800H (8 cores / 16 threads, 15.4 GB RAM, Windows 11)** using native `k6 v2.4.0`.
+
+| Workload | Script | Load Profile | Throughput & Outcome | Latency (p50 / p95 / p99) | Error Rate |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Read Mix** (70% live seat map, 30% cached cities) | [`benchmarks/reads.js`](benchmarks/reads.js) | `50` VUs for `20s` | **`1,674.3 req/s`** (`33,578` total reqs) | Overall: `26.4 ms` / `50.8 ms` / `73.0 ms`<br>`/cities`: `15.5 ms` / `33.4 ms` / `49.2 ms`<br>`/shows/1/seats`: `30.3 ms` / `53.9 ms` / `78.1 ms` | **`0.00%`** |
+| **100-User Seat Stampede** (same `showSeatId`) | [`benchmarks/stampede.js`](benchmarks/stampede.js) | `100` concurrent VUs (`1` req each) | **`1` `201 Created`**, **`99` `409 Conflict`** in **`0.4s`** | `294.5 ms` / `363.7 ms` / `373.0 ms` | **`0.00%`** (`0` unexpected/5xx) |
+| **Concurrent E2E Checkouts** (`hold` -> `pay`) | [`benchmarks/checkout.js`](benchmarks/checkout.js) | `20` VUs executing `200` checkouts on distinct seats | **`200 / 200` `CONFIRMED`** in **`1.9s`** | `/hold`: `58.4 ms` / `103.3 ms` / `145.5 ms`<br>`/pay`: `116.2 ms` / `178.7 ms` / `211.4 ms`<br>Total flow: `172.8 ms` / `304.9 ms` / `338.5 ms` | **`0.00%`** |
+
+To reproduce locally with the backend running on `http://localhost:8080`:
+
+```bash
+k6 run benchmarks/reads.js
+k6 run benchmarks/stampede.js
+k6 run benchmarks/checkout.js
+```
+
