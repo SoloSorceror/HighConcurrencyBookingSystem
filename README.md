@@ -1,5 +1,7 @@
 # High-Concurrency Ticket & Seat Booking System
 
+[![CI](https://github.com/SoloSorceror/HighConcurrencyBookingSystem/actions/workflows/ci.yml/badge.svg)](https://github.com/SoloSorceror/HighConcurrencyBookingSystem/actions/workflows/ci.yml)
+
 Full-stack ticket and seat reservation system built with **Java 21**, **Spring Boot 4.2**, **MySQL 8.4**, **Redis 7**, **Apache Kafka 4.4**, **Mailpit**, and a **React + Vite** web client.
 
 Designed to stay consistent under seat stampedes, slow/crashing payment gateways, duplicate requests, and Redis restarts without holding database locks across network I/O.
