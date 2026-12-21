@@ -4,6 +4,8 @@ Full-stack ticket and seat reservation system built with **Java 21**, **Spring B
 
 Designed to stay consistent under seat stampedes, slow/crashing payment gateways, duplicate requests, and Redis restarts without holding database locks across network I/O.
 
+> **Project history:** I built this in a local Git repository and pushed it to GitHub on Dec 4, 2026 as a set of module-by-module commits, which is why they share a timestamp. Later work is committed here as I do it; see [CHANGELOG.md](./CHANGELOG.md).
+
 ---
 
 ## Tech Stack
@@ -301,14 +303,14 @@ Requires Docker running (uses Testcontainers to spin up isolated MySQL, Redis, K
 | `CatalogAndSeatMapIntegrationTest` | Admin CRUD & read APIs, show overlap rejection, Redis cache hit/eviction, live seat map assembly |
 | `BookingConcurrencyIntegrationTest` | 100-thread seat stampede, opposite-order multi-seat locking, idempotent retries, Redis flush CAS fallback, anti-hoarding, manual hold release & in-flight payment guard |
 | `PaymentAndCancellationIntegrationTest` | Payment decline & retry, concurrent double-cancel safety, concurrent duplicate pay handling, crash-after-charge handling |
-| `ReliabilityWorkersIntegrationTest` | Late slow-payment refund saga, `BookingExpirySweeper`, `PaymentReconciler` crash recovery and single-refund race |
+| `ReliabilityWorkersIntegrationTest` | Late slow-payment success after the hold expired (automatic compensating refund), `BookingExpirySweeper`, `PaymentReconciler` crash recovery and single-refund race |
 | `NotificationPipelineIntegrationTest` | Outbox poller -> Kafka -> Mailpit delivery, duplicate `event_id` filtering, DLT routing on SMTP failure |
 
 ---
 
 ## Local Benchmarks (`k6`)
 
-Measured locally against the packaged Spring Boot JAR (`-Xms256m -Xmx512m`) backed by Dockerized MySQL 8.4, Redis 7, and Kafka 4.4 on an **AMD Ryzen 7 5800H (8 cores / 16 threads, 15.4 GB RAM, Windows 11)** using native `k6 v2.4.0`.
+Measured locally against the packaged Spring Boot JAR (`-Xms256m -Xmx512m`) backed by Dockerized MySQL 8.4, Redis 7, and Kafka 4.4 on an **AMD Ryzen 7 5800H (8 cores / 16 threads, 15.4 GB RAM, Windows 11)** using native `k6 v2.4.0`. These are end-to-end HTTP numbers for a single app instance on one laptop (load generator on the same machine). They are not production or multi-node figures.
 
 | Workload | Script | Load Profile | Throughput & Outcome | Latency (p50 / p95 / p99) | Error Rate |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -323,4 +325,12 @@ k6 run benchmarks/reads.js
 k6 run benchmarks/stampede.js
 k6 run benchmarks/checkout.js
 ```
+
+---
+
+## Limitations and Next Steps
+
+- **Single application instance:** the backend is a modular monolith. Seat locks live in Redis, so running several instances should work, but I have not load-tested that.
+- **Mock payment gateway:** payments go through a simulated gateway with injectable failure scenarios, not a real provider.
+- **Small load profiles:** the benchmarks use 20–100 virtual users on a laptop. Higher-concurrency runs are a next step.
 
